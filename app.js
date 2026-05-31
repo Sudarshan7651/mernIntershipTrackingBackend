@@ -10,6 +10,7 @@ const teacherLoginRoutes = require('./routes/teacher/login');
 const isTeacher = require('./middleware/isTeacher');
 const adminRoutes = require('./routes/admin/admin');
 const collegeRoutes = require('./routes/college/college');
+const studentRoutes = require('./routes/student/student');
 connectDB();
 
 // Middleware
@@ -25,6 +26,7 @@ app.use('/teacherAuth', teacherLoginRoutes);//teache login route
 app.use('/teacher', teacherRoutes, isTeacher);
 app.use('/admin', adminRoutes);
 app.use('/college', collegeRoutes);
+app.use('/student', studentRoutes);
 
 app.get('/', (req, res) => {
   res.send('Hello World!');

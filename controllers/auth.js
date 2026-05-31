@@ -91,8 +91,14 @@ const logoutUser = async (req, res) => {
     });
 }
 
+const currentUser = async (req, res) => {
+    const user = await User.findById(req.user.id);
+    res.json({ data: user });
+};
+
 module.exports = {
     registerUser,
     loginUser,
-    logoutUser
+    logoutUser,
+    currentUser
 };
