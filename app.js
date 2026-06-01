@@ -19,6 +19,7 @@ app.use(cors({
     credentials: true
 }));
 app.use(bodyParser.json());
+app.use('/uploads', express.static('uploads'));
 
 // Routes
 app.use('/auth', authRoutes);//teacher and student auth routes
@@ -31,7 +32,6 @@ app.use('/student', studentRoutes);
 app.get('/', (req, res) => {
   res.send('Hello World!');
 });
-
 
 // Start the server
 const PORT = process.env.PORT || 3000;

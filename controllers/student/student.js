@@ -4,7 +4,11 @@ const userModel = require('../../models/user');
 
 const applyForInternship = async (req, res) => {
     try {
-        const { companyName, location, role, workMode, stipend, startDate, endDate, description, offerLetterUrl, studentId } = req.body;
+        const { companyName, location, role, workMode, stipend, startDate, endDate, description, studentId } = req.body;
+        
+        // Get the file path from multer
+        const offerLetterUrl = req.file ? req.file.path : null;
+        
         if (!companyName || !location || !role || !workMode || !stipend || !startDate || !endDate || !description || !offerLetterUrl || !studentId) {
             return res.status(400).json({ message: 'All fields are required' });
         }
@@ -14,18 +18,18 @@ const applyForInternship = async (req, res) => {
             companyName,
             location,
             role,
-        workMode,
-        stipend,
-        startDate,
-        endDate,
-        description,
-        offerLetterUrl
-    });
+            workMode,
+            stipend,
+            startDate,
+            endDate,
+            description,
+            offerLetterUrl
+        });
 
-    res.status(201).json({
-        message: 'Internship application submitted successfully',
-        data: internship
-    });
+        res.status(201).json({
+            message: 'Internship application submitted successfully',
+            data: internship
+        });
     
 
     } catch (error) {
