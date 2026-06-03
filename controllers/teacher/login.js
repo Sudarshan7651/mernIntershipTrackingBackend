@@ -1,51 +1,38 @@
-const express = require('express');
-const router = express.Router();
-const bcrypt = require('bcrypt');
-const dotenv = require('dotenv');
-dotenv.config();
-const jwt = require('jsonwebtoken');
 const User = require('../../models/user');
+const { comparePassword } = require('../../utils/passwordHash');
+const { errorResponse, successResponse } = require('../../utils/errorResponse');
+const { generateToken } = require('../../utils/jwt');
 
 const loginTeacher = async (req, res) => {
-    const { email, password } = req.body;
+    try {
+        const { email, password } = req.body;
 
-    if (!email || !password) {
-        return res.status(400).json({
-            message: 'Please provide all required fields'
-        });
+        if (!email || !password) {
+            return errorResponse(res, 'Please provide all required fields', 400);
+        }
+        
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return errorResponse(res, 'Invalid email or password', 400);
+        }
+
+        const isMatch = await comparePassword(password, user.password);
+        if (!isMatch) {
+            return errorResponse(res, 'Invalid email or password', 400);
+        }
+
+        if (user.role !== 'teacher') {
+            return errorResponse(res, 'Access denied', 403);
+        }
+
+        const token = generateToken(user._id);
+        res.cookie('token', token);
+
+        return successResponse(res, { user, token }, 'Teacher Login successful', 200);
+    } catch (error) {
+        return errorResponse(res, error.message, 500);
     }
-    const user = await User.findOne({ email });
-
-    if (!user) {
-        return res.status(400).json({
-            message: 'Invalid email or password'
-        });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-        return res.status(400).json({
-            message: 'Invalid email or password'
-        });
-    }
-
-    if (user.role !== 'teacher') {
-        return res.status(403).json({
-            message: 'Access denied'
-        });
-    }
-
-    const token = jwt.sign({
-        id: user._id
-    }, process.env.JWT_SECRET
-    );
-    res.cookie('token', token);
-
-    res.status(200).json({
-        message: 'Teacher Login successful',
-        data: user,
-        token
-    });
 }
 
 module.exports = {

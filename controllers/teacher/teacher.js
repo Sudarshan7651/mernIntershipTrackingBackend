@@ -1,10 +1,10 @@
 const mongoose = require('mongoose');
 const user = require('../../models/user');
+const { errorResponse, successResponse } = require('../../utils/errorResponse');
 
 const approveStudent = async (req, res) => {
     try {
-
-        let { studentId } = req.params;
+        const { studentId } = req.params;
 
         const updatedUser = await user.findByIdAndUpdate(
             studentId,
@@ -13,40 +13,62 @@ const approveStudent = async (req, res) => {
         );
 
         if (!updatedUser) {
-            return res.status(404).json({
-                message: 'Student not found'
-            });
+            return errorResponse(res, 'Student not found', 404);
         }
 
-        res.status(200).json({
-            message: 'Student approved successfully',
-            data: updatedUser
-        });
-
+        return successResponse(res, updatedUser, 'Student approved successfully', 200);
     } catch (error) {
-
-        res.status(500).json({
-            message: error.message
-        });
-
+        return errorResponse(res, error.message, 500);
     }
 };
 
-const pendingStudentsApprovals = async (req, res) => {
+const getPendingStudents = async (req, res) => {
     try {
-        const students = await user.find({ role: 'student', approved: false });
-        res.status(200).json({
-            message: 'Pending students retrieved successfully',
-            data: students
-        });
-
-    }catch(error){
-        res.status(500).json({            
-            message: error.message
-        });
+        const { collegeId } = req.params;
+        const students = await user.find({ role: 'student', approved: false, collegeId });
+        return successResponse(res, students, 'Pending students retrieved successfully', 200);
+    } catch (error) {
+        return errorResponse(res, error.message, 500);
     }
 };
+
+const getStudentsByDepartment = async (req, res) => {
+    try {
+        const { departmentId } = req.params;
+        const students = await user.find({ role: 'student', department: departmentId });
+        return successResponse(res, students, 'Students retrieved successfully', 200);
+    } catch (error) {
+        return errorResponse(res, error.message, 500);
+    }
+};
+
+const getApprovedStudents = async (req, res) => {
+    try {
+        const { collegeId } = req.params;
+        const students = await user.find({ role: 'student', approved: true, collegeId });
+        return successResponse(res, students, 'Approved students retrieved successfully', 200);
+    } catch (error) {
+        return errorResponse(res, error.message, 500);
+    }
+};
+
+const rejectStudent = async (req, res) => {
+    try {
+        const { studentId } = req.params;
+        const deletedUser = await user.findByIdAndDelete(studentId);
+        if (!deletedUser) {
+            return errorResponse(res, 'Student not found', 404);
+        }
+        return successResponse(res, null, 'Student rejected successfully', 200);
+    } catch (error) {
+        return errorResponse(res, error.message, 500);
+    }
+};
+
 module.exports = { 
     approveStudent,
-    pendingStudentsApprovals
- };
+    getPendingStudents,
+    getStudentsByDepartment,
+    getApprovedStudents,
+    rejectStudent
+};

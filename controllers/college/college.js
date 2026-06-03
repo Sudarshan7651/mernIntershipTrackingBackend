@@ -5,6 +5,7 @@ const College = require('../../models/college');
 const Department = require('../../models/department');
 const Course = require('../../models/course');
 const User = require('../../models/user');
+const { errorResponse, successResponse } = require('../../utils/errorResponse');
 
 const loginCollege = async (req, res) => {
     try {
@@ -198,6 +199,69 @@ const deleteCourse = async (req, res) => {
     }
 };
 
+const approveStudent = async (req, res) => {
+    try {
+        const { studentId } = req.params;
+
+        const updatedUser = await User.findByIdAndUpdate(
+            studentId,
+            { approved: true },
+            { new: true }
+        );
+
+        if (!updatedUser) {
+            return errorResponse(res, 404, 'Student not found');
+        }
+
+        return successResponse(res, 200, 'Student approved successfully', updatedUser);
+    } catch (error) {
+        return errorResponse(res, 500, error.message);
+    }
+};
+
+const getPendingStudents = async (req, res) => {
+    try {
+        const { collegeId } = req.params;
+        const students = await User.find({ role: 'student', approved: false, collegeId });
+        return successResponse(res, 200, 'Pending students retrieved successfully', students);
+    } catch (error) {
+        return errorResponse(res, 500, error.message);
+    }
+};
+
+const getStudentsByDepartment = async (req, res) => {
+    try {
+        const { departmentId } = req.params;
+        const students = await User.find({ role: 'student', department: departmentId });
+        return successResponse(res, 200, 'Students retrieved successfully', students);
+    } catch (error) {
+        return errorResponse(res, 500, error.message);
+    }
+};
+
+const getApprovedStudents = async (req, res) => {
+    try {
+        const { collegeId } = req.params;
+        const students = await User.find({ role: 'student', approved: true, collegeId });
+        return successResponse(res, 200, 'Approved students retrieved successfully', students);
+    } catch (error) {
+        return errorResponse(res, 500, error.message);
+    }
+};
+
+const rejectStudent = async (req, res) => {
+    try {
+        const { studentId } = req.params;
+        const deletedUser = await User.findByIdAndDelete(studentId);
+        if (!deletedUser) {
+            return errorResponse(res, 404, 'Student not found');
+        }
+        return successResponse(res, 200, 'Student rejected successfully', null);
+    } catch (error) {
+        return errorResponse(res, 500, error.message);
+    }
+};
+
 module.exports = {
     addDepartment,
     deleteDepartment,
@@ -205,5 +269,10 @@ module.exports = {
     getHodTeachers,
     getDepartments,
     addCourse,
-    deleteCourse
+    deleteCourse,
+    approveStudent,
+    getPendingStudents,
+    getStudentsByDepartment,
+    getApprovedStudents,
+    rejectStudent
 };

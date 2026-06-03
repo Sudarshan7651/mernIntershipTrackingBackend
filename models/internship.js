@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const intershipSchema = mongoose.Schema({
+const internshipSchema = mongoose.Schema({
     studentId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
@@ -44,4 +44,4 @@ const intershipSchema = mongoose.Schema({
     }
 });
 
-module.exports = mongoose.model('Intership', intershipSchema);
+module.exports = mongoose.model('Internship', internshipSchema);

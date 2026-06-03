@@ -1,16 +1,17 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const cookieParser = require('cookie-parser');
 const app = express();
+
 
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth');
-const teacherRoutes = require('./routes/teacher/teacher');
-const teacherLoginRoutes = require('./routes/teacher/login');
-const isTeacher = require('./middleware/isTeacher');
-const adminRoutes = require('./routes/admin/admin');
-const collegeRoutes = require('./routes/college/college');
-const studentRoutes = require('./routes/student/student');
+const teacherRoutes = require('./routes/teacher');
+const adminRoutes = require('./routes/admin');
+const collegeRoutes = require('./routes/college');
+const studentRoutes = require('./routes/student');
+
 connectDB();
 
 // Middleware
@@ -19,12 +20,12 @@ app.use(cors({
     credentials: true
 }));
 app.use(bodyParser.json());
+app.use(cookieParser());
 app.use('/uploads', express.static('uploads'));
 
 // Routes
-app.use('/auth', authRoutes);//teacher and student auth routes
-app.use('/teacherAuth', teacherLoginRoutes);//teache login route
-app.use('/teacher', teacherRoutes, isTeacher);
+app.use('/auth', authRoutes);
+app.use('/teacher', teacherRoutes);
 app.use('/admin', adminRoutes);
 app.use('/college', collegeRoutes);
 app.use('/student', studentRoutes);
