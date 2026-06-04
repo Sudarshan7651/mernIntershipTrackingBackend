@@ -48,7 +48,17 @@ const UserSchema = mongoose.Schema({
     collegeId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'College'
-    }
+    },
+    studentCourse: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Course',
+        required: true,
+        default:null
+    },
+    teacherCourses: [{
+        type: Array,
+        default: []
+    }]
     
 });
 

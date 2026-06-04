@@ -33,7 +33,7 @@ const addCollege = async (req, res) => {
 const getAllColleges = async (req, res) => {
   try {
     const colleges = await College.find().select('-password');
-    return successResponse(res, colleges, 'Colleges fetched successfully', 200);
+    return successResponse(res, 200, 'Colleges fetched successfully', colleges);
   } catch (error) {
     return errorResponse(res, error.message, 500);
   }

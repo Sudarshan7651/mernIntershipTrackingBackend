@@ -1,7 +1,10 @@
-const { applyForInternship, alreadyApplied, internshipDetails } = require('./student');
+const { applyForInternship, alreadyApplied, internshipDetails,courseAvailable , addcourse ,pursuingcourse } = require('./student');
 
 module.exports = {
   applyForInternship,
   alreadyApplied,
-  internshipDetails
+  internshipDetails,
+  addcourse,
+  pursuingcourse,
+  courseAvailable
 };
